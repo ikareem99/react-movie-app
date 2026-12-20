@@ -27,6 +27,72 @@ Search for your favorite movies, view details, and explore trending films with a
 - **Styling:** Tailwind CSS
 - **API:** The Movie Database (TMDb) API
 
+## Playback
+
+The homepage (`#/home`, also the default URL) has a featured movie banner and
+separate horizontal rows for weekly trending movies, popular movies, and popular
+series. Each feed loads and retries independently. The feature prefers a released
+movie with backdrop artwork; unreleased titles are not offered a Play action.
+Rows support touch scrolling, keyboard-accessible arrow buttons and poster links.
+Home, Movies, Series and Search links connect the landing page to the full catalogs.
+The homepage's trending feed is separate from Appwrite's movie-search statistics.
+Popular searches appears on the homepage and movie catalog with the original
+five ranked posters and large outlined numbers, using Appwrite's search counts.
+Browse and title pages include a matching footer with working navigation and a
+Back to top control; the dedicated player view stays free of the footer.
+
+The flow is catalog → title details → player. Poster links open a title page with
+backdrop artwork, synopsis, rating, cast, genres and related titles. Play opens a
+full-viewport player with an always-visible Close button that returns to the title
+details, including when Play was selected on the homepage. Play appears above the
+three-line synopsis preview; Read more expands long summaries. Series include a
+season selector, episode list and next-episode
+navigation (including the next season). Upcoming episodes cannot be played.
+Long seasons initially show 10 episodes. Show more reveals 10 more at a time,
+preserves expansion when returning from playback, and resets when the season changes.
+
+Views have shareable hash URLs such as `#/movie/10331`, `#/tv/63174`,
+`#/watch/movie/10331` and `#/watch/tv/63174/1/1`. Hash routing works on static hosts
+without rewrite rules. Browser Back/Forward works between the catalog, related
+titles, and player. Returning to the catalog preserves search, page and scroll;
+leaving the player unloads its iframe. Invalid links show a recovery page.
+
+TMDB supplies metadata; CineSrc supplies the third-party embed at
+`https://cinesrc.st/embed/movie/{tmdbId}` or
+`https://cinesrc.st/embed/tv/{tmdbId}?s={season}&e={episode}`. No additional playback key is
+needed for these URLs. An embed is loaded only after Play is clicked or a player
+deep link is opened. Playback requests autoplay (subject to browser restrictions);
+provider auto-next is disabled. The site controls next-episode navigation.
+The player color is passed through CineSrc's `color` parameter. Catalog availability
+does not guarantee video availability. See https://cinesrc.st/docs for the embed API.
+
+Every player iframe uses `sandbox="allow-scripts allow-same-origin allow-presentation"`.
+There is no permission for popups, new tabs, top-page navigation, forms or downloads,
+and no fallback that removes these restrictions. The browser enforces this without
+requiring an extension. Ads or click overlays inside the iframe may remain; do not
+describe the site as ad-free. The app does not proxy video streams or suppress provider
+error pages. Movie and TV samples were verified playing with this sandbox in Chrome;
+provider compatibility and title availability can still change.
+
+The Appwrite collection continues to record movie searches only; TV identifiers
+are not mixed into the movie search statistics.
+
+### Checks
+
+```sh
+npm run build
+npm run lint
+npm run test:e2e
+```
+
+Browser tests use locally installed Google Chrome on desktop and a 320px mobile
+viewport. They mock TMDB, Appwrite, and CineSrc to test catalog recovery, episode
+URLs, recommendations, deep links, Back/Forward, catalog state restoration, player
+cleanup, keyboard navigation, responsive layout, loading/reloading the embed and
+the browser's enforcement of popup/parent-navigation restrictions.
+They do not verify third-party video availability or playback. Check a movie and a
+series episode with the real provider before deployment.
+
 ---
 
 ## 📦 Installation & Setup

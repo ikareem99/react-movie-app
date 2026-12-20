@@ -1,143 +1,39 @@
-import { useEffect, useState } from 'react';
-import { useDebounce } from 'react-use'
-import Search from './components/search.jsx';
-import Spinner from './components/spinner.jsx';
-import MovieCard from './components/MovieCard.jsx';
-import { updateSearchCount, getTrendingMovies } from './appwrite.js';
-// import Nav from './components/Nav.jsx';
+import { useEffect, useRef } from 'react';
+import Catalog from './components/Catalog.jsx';
+import HomePage from './components/HomePage.jsx';
+import TitlePage from './components/TitlePage.jsx';
+import AppLink from './components/AppLink.jsx';
+import SiteFooter from './components/SiteFooter.jsx';
+import { browseHref, useAppRoute } from './lib/navigation.js';
 
-
-const API_BASE_URL = 'https://api.themoviedb.org/3';
-const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
-
-const API_OPTIONS = {
-  method: 'GET',
-  headers: {
-    accept: 'application/json',
-    authorization: `Bearer ${API_KEY}`,
-  }
-}
-
-const App = () => {
-
-  const [searchTerm, setSearchTerm] = useState('');
-
-  const [errorMessage, setErrorMessage] = useState('');
-
-  const [movieList, setMovieList] = useState([]);
-
-  const [trendingMovies, setTrendingMovies] = useState([]);
-
-  const [isLoading, setIsLoading] = useState(false);
-
-  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
-
-  useDebounce(() => setDebouncedSearchTerm(searchTerm), 500, [searchTerm])
-
-  const fetchMovies = async (query = '') => {
-
-
-    setIsLoading(true);
-    setErrorMessage('');
-
-    try {
-      const endpoint = query
-        ? `${API_BASE_URL}/search/movie?query=${encodeURIComponent(query)}`
-        : `${API_BASE_URL}/discover/movie?sort_by=popularity.desc`;
-      console.log(query);
-      const response = await fetch(endpoint, API_OPTIONS);
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch movies');
-      }
-
-      const data = await response.json();
-
-      if (data.response === 'False') {
-        setErrorMessage(data.Error || 'Failed to fetch movies');
-        setMovieList([]);
-        return;
-      }
-
-      setMovieList(data.results || []);
-
-      if (query && data.results.length > 0) {
-        await updateSearchCount(query, data.results[0]);
-      }
-    } catch (error) {
-      console.error(`Error in fetching movies: ${error}`);
-      setErrorMessage("Error in fetching movies. Please try again later.");
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
-
-  const loadTrendingMovies = async () => {
-    try {
-      const movies = await getTrendingMovies();
-      setTrendingMovies(Array.isArray(movies) ? movies : []);
-    } catch (error) {
-      console.error(`Error in fetching trending movies: ${error}`);
-    }
-  }
-
+export default function App() {
+  const route = useAppRoute();
+  const catalogRoute = useRef(null);
+  const visitedHome = useRef(false);
+  if (route.view === 'browse') catalogRoute.current = route;
+  if (route.view === 'home') visitedHome.current = true;
 
   useEffect(() => {
-    fetchMovies(debouncedSearchTerm);
-    // document.title = 'Movie Search App';
-  }, [debouncedSearchTerm]);
+    if (route.view === 'browse') document.title = `${route.type === 'tv' ? 'Series' : 'Movies'} · Movie App`;
+    if (route.view === 'home') document.title = 'Movie App · Find your next great watch';
+  }, [route.view, route.type]);
 
-  useEffect(() => { loadTrendingMovies() }, []);
-
-  return (
-    <main>
-      <div className='pattern' />
-      <div className="wrapper">
-        {/* <Nav /> */}
-        <header>
-          <img src="./hero.png" alt="hero banner" />
-          <h1>
-            Find <span className="text-gradient">Movies</span> You Love Without the Hassle
-          </h1>
-          <Search searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
-        </header>
-
-        {trendingMovies.length > 0 && (
-          <section className='trending'>
-            <h2>Trending Movies</h2>
-            <ul>
-              {trendingMovies.map((movie, index) => (
-                <li key={movie.$id}>
-                  <p>{index + 1}</p>
-                  <img src={movie.poster_url} alt={movie.title} />
-                </li>
-              ))
-              }
-            </ul>
-
-          </section>
-        )}
-
-        <section className='all-movies'>
-          <h2 className='mt-[40px]'>All Movies</h2>
-
-          {isLoading ? (
-            <Spinner />
-          ) : errorMessage ? (
-            <p className="text-red-500">Error Fetching Movies</p>
-          ) : (
-            <ul>
-              {movieList.map((movie) => (
-                <MovieCard key={movie.id} movie={movie} />
-              ))}
-            </ul >
-          )
-          }
-        </section>
-      </div>
-    </main>
-  )
+  return <><main className={route.view === 'watch' ? 'player-layout' : route.view === 'title' ? 'title-layout' : route.view === 'home' ? 'home-layout' : ''}>
+    {route.view === 'browse' && <div className="pattern" />}
+    {route.view !== 'watch' && <div className="app-navigation content-container">
+      <nav className="site-nav" aria-label="Main navigation">
+        <AppLink className="brand" href="#/home" aria-label="Movie App home">◉ <span>Movie App</span></AppLink>
+        <div className="media-switch" aria-label="Catalog">
+          <AppLink aria-current={route.view === 'home' ? 'page' : undefined} href="#/home">Home</AppLink>
+          <AppLink aria-current={route.view !== 'home' && route.type === 'movie' ? 'page' : undefined} href={browseHref('movie')}>Movies</AppLink>
+          <AppLink aria-current={route.type === 'tv' ? 'page' : undefined} href={browseHref('tv')}>Series</AppLink>
+        </div>
+        <AppLink className="nav-search" href={browseHref()} aria-label="Search titles"><img src="/search.svg" alt="" /><span>Search</span></AppLink>
+      </nav>
+    </div>}
+    {visitedHome.current && <div hidden={route.view !== 'home'} data-route-page><HomePage /></div>}
+    {catalogRoute.current && <div hidden={route.view !== 'browse'} data-route-page><Catalog route={catalogRoute.current} active={route.view === 'browse'} /></div>}
+    {['title', 'watch'].includes(route.view) && <TitlePage key={`${route.type}-${route.id}`} route={route} />}
+    {route.view === 'missing' && <section className="content-container missing-page" data-route-page><p className="eyebrow">A wrong turn</p><h1 data-page-heading tabIndex={-1}>Page not found</h1><p>This link does not point to a movie or episode.</p><AppLink className="primary-button" href={browseHref()}>Explore movies</AppLink></section>}
+  </main>{route.view !== 'watch' && <SiteFooter />}</>;
 }
-
-export default App

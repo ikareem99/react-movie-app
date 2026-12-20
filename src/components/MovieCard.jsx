@@ -1,7 +1,7 @@
 const MovieCard = ({ movie: { title, vote_average, poster_path, release_date, original_language } }) => {
     return (
         <div className="movie-card hover:scale-105 transition-transform duration-300 ease-in-out cursor-pointer">
-            <img src={poster_path ? `https://tmdb.org/t/p/w500/${poster_path}` : '/no-movie.png'} alt={title} />
+            <img src={poster_path ? `https://image.tmdb.org/t/p/w500${poster_path}` : '/no-movie.png'} alt={title} />
 
             <div className="mt-4">
                 <h3>{title}</h3>

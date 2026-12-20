@@ -76,7 +76,7 @@ const App = () => {
   const loadTrendingMovies = async () => {
     try {
       const movies = await getTrendingMovies();
-      setTrendingMovies(movies);
+      setTrendingMovies(Array.isArray(movies) ? movies : []);
     } catch (error) {
       console.error(`Error in fetching trending movies: ${error}`);
     }

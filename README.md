@@ -43,7 +43,40 @@ npm install
 npm run dev
 ```
 
-🚀 Now, open [http://localhost:3000](http://localhost:3000) in your browser to explore the React Movie App!
+🚀 Open the local URL printed by Vite (normally [http://localhost:5173](http://localhost:5173)).
+
+### Appwrite setup
+
+Requires Node.js 20 or later and an Appwrite account with an organization.
+
+```sh
+npm run appwrite:login
+npm run appwrite:setup
+npm run dev
+```
+
+Sign in privately through the CLI. Setup creates a Movie App project, a `movies`
+database, a `search_metrics` collection, the required attributes and indexes,
+and web platforms for localhost, 127.0.0.1 and the demo Vercel hostname. It verifies
+public reads and updates the Appwrite values in `.env.local`, preserving the TMDB
+token. Restart Vite after setup. No server API key is needed or written to the browser.
+
+Setup defaults to the Frankfurt (`fra`) region. Before the first run, set
+`APPWRITE_REGION` to choose another region, or `APPWRITE_ORGANIZATION_ID` if your
+account has multiple organizations. The generated `appwrite.config.json` records
+the target project. Reruns resume that project without deleting data; existing
+resources are reused. Do not remove the config unless you intend to create another
+project. The script does not change an existing collection's permissions or schema.
+
+The current search-counter design allows public read, create and update access,
+so visitors can alter these statistics. It grants no public delete access. Move
+counter writes to a validated server function before using them as trusted analytics.
+Trending is initially empty and fills when people search; an Appwrite outage
+leaves TMDB movie discovery available.
+
+Keep `.env.local` private. It was tracked in the original repository; adding it to
+`.gitignore` does not remove an already tracked file or its history. Never add
+Appwrite account credentials or server API keys to any `VITE_` variable.
 
 ---
 

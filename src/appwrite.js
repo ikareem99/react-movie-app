@@ -2,14 +2,17 @@ import { Client, Databases, ID, Query } from 'appwrite';
 const PROJECT_ID = import.meta.env.VITE_APPWRITE_PROJECT_ID;
 const DATABASE_ID = import.meta.env.VITE_APPWRITE_DATABASE_ID;
 const COLLECTION_ID = import.meta.env.VITE_APPWRITE_COLLECTION_ID;
+const ENDPOINT = import.meta.env.VITE_APPWRITE_ENDPOINT || 'https://cloud.appwrite.io/v1';
+const isConfigured = Boolean(PROJECT_ID && DATABASE_ID && COLLECTION_ID);
 
 const client = new Client()
-    .setEndpoint('https://cloud.appwrite.io/v1')
-    .setProject(PROJECT_ID)
+    .setEndpoint(ENDPOINT)
+    .setProject(PROJECT_ID || '')
 
 const database = new Databases(client)
 
 export const updateSearchCount = async (searchTerm, movie) => {
+    if (!isConfigured) return;
     try {
         const result = await database.listDocuments(DATABASE_ID, COLLECTION_ID, [
             Query.equal('searchTerm', searchTerm),
@@ -34,6 +37,7 @@ export const updateSearchCount = async (searchTerm, movie) => {
 }
 
 export const getTrendingMovies = async () => {
+    if (!isConfigured) return [];
     try {
         const result = await database.listDocuments(DATABASE_ID, COLLECTION_ID, [
             Query.limit(5),
@@ -45,5 +49,6 @@ export const getTrendingMovies = async () => {
     }
     catch (error) {
         console.error(`Error in fetching trending movies: ${error}`);
+        return [];
     }
 }

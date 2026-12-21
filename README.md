@@ -57,7 +57,7 @@ without rewrite rules. Browser Back/Forward works between the catalog, related
 titles, and player. Returning to the catalog preserves search, page and scroll;
 leaving the player unloads its iframe. Invalid links show a recovery page.
 
-TMDB supplies metadata; CineSrc supplies the third-party embed at
+TMDB supplies metadata; CineSrc is the default third-party embed at
 `https://cinesrc.st/embed/movie/{tmdbId}` or
 `https://cinesrc.st/embed/tv/{tmdbId}?s={season}&e={episode}`. No additional playback key is
 needed for these URLs. An embed is loaded only after Play is clicked or a player
@@ -66,13 +66,23 @@ provider auto-next is disabled. The site controls next-episode navigation.
 The player color is passed through CineSrc's `color` parameter. Catalog availability
 does not guarantee video availability. See https://cinesrc.st/docs for the embed API.
 
-Every player iframe uses `sandbox="allow-scripts allow-same-origin allow-presentation"`.
+CineSrc player iframes use `sandbox="allow-scripts allow-same-origin allow-presentation"`.
 There is no permission for popups, new tabs, top-page navigation, forms or downloads,
 and no fallback that removes these restrictions. The browser enforces this without
 requiring an extension. Ads or click overlays inside the iframe may remain; do not
 describe the site as ad-free. The app does not proxy video streams or suppress provider
 error pages. Movie and TV samples were verified playing with this sandbox in Chrome;
 provider compatibility and title availability can still change.
+
+The player source menu also offers VidFast at `https://vidfast.vc/movie/{tmdbId}`
+or `https://vidfast.vc/tv/{tmdbId}/{season}/{episode}`. VidFast loads only after an
+explicit confirmation explaining ads, popups and redirects, with a link to AdGuard.
+Its iframe is intentionally unsandboxed because the provider rejects the restrictive
+sandbox. Ad blockers are recommended, not detected or required, and cannot be
+guaranteed to block every ad. There is no automatic fallback to VidFast.
+The choice persists through episode navigation and player reloads only while the
+player is open. Closing playback or refreshing starts with CineSrc again. Switching
+sources restarts playback; availability and high-resolution options are not guaranteed.
 
 The Appwrite collection continues to record movie searches only; TV identifiers
 are not mixed into the movie search statistics.

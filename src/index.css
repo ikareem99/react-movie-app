@@ -309,7 +309,17 @@ a.episode-card:hover { background: #ffffff07; }
 .player-close, .player-reload, .player-next { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid #ffffff40; background: #141218d9; color: #fff; backdrop-filter: blur(10px); pointer-events: auto; }
 .player-close, .player-reload { width: 44px; border-radius: 50%; }
 .player-close { float: right; }
-.player-utilities { display: flex; align-items: center; gap: 10px; width: fit-content; }
+.player-utilities { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; width: fit-content; max-width: calc(100% - 56px); }
+.player-source { pointer-events: auto; }
+.player-source select { width: 160px; min-height: 44px; padding: 8px 12px; border: 1px solid #ffffff40; border-radius: 24px; background: #141218ed; color: #fff; font-size: 12px; color-scheme: dark; cursor: pointer; }
+.player-source-dialog { width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; margin: auto; padding: 30px; border: 1px solid #b496ef40; border-radius: 18px; background: #151020; color: #f3edff; box-shadow: 0 24px 100px #000a; }
+.player-source-dialog::backdrop { background: #03010bcc; backdrop-filter: blur(6px); }
+.player-source-dialog .eyebrow { margin-bottom: 12px; }
+.player-source-dialog h2 { margin-bottom: 18px; font-size: 26px; line-height: 1.2; letter-spacing: -.025em; }
+.player-source-dialog p:not(.eyebrow) { margin-top: 14px; color: #c5bad4; font-size: 14px; line-height: 1.75; }
+.player-source-dialog a { color: #d4c2ff; text-decoration: underline; text-underline-offset: 3px; }
+.source-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 26px; }
+.source-dialog-actions button { min-height: 44px; padding: 11px 16px; font-size: 13px; }
 .player-next { gap: 12px; padding: 8px 16px; border-radius: 24px; font-size: 13px; }
 .player-close:hover, .player-reload:hover, .player-next:hover { background: #423650; border-color: #ffffff99; }
 .watch-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 80px 28px; text-align: center; color: #c9bfd8; }
@@ -348,6 +358,9 @@ a.episode-card:hover { background: #ffffff07; }
   .episode-heading > span { font-size: 11px; }
   .episode-overview { font-size: 11px; line-height: 1.6; }
   .player-toolbar { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 24px max(12px, env(safe-area-inset-left)); }
+  .player-source-dialog { padding: 24px; }
+  .source-dialog-actions { flex-direction: column-reverse; }
+  .source-dialog-actions button { width: 100%; }
   .recommendations ul { gap: 12px; }
 }
 /* Home: an editorial feature above independently scrollable shelves. */
